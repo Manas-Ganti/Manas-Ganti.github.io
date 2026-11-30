@@ -6,7 +6,7 @@
  * training run hasn't produced it yet, `result` stays null and `status` says so.
  * An unverified number on this site costs more credibility than an empty slot.
  *
- * Last audited against the project directories on 2026-10-14. Each `result` names
+ * Last audited against the project directories on 2026-11-30. Each `result` names
  * the file it came from in a comment.
  */
 
@@ -195,6 +195,36 @@ export const projects: Project[] = [
 		},
 	},
 	{
+		slug: "belief-feed",
+		title: "belief-feed: Evidence-Seeking under Ideological Priors",
+		tagline:
+			"An LLM agent holding a strong ideological persona reads a manipulated news feed about a fictional region and must end with calibrated beliefs about its factual claims.",
+		status: "training",
+		area: "llm-rl",
+		brief:
+			"Zero-shot models proved credulous, not partisan; Qwen2.5-7B caves to bare social pushback 27% of the time vs 3% without it.",
+		hook: "The world is fictional and exactly solvable, so two exact Bayesian references (one neutral, one starting from the persona's own priors) separate discounting evidence from simply starting biased. Every persona has a mirror that gets a structurally identical world.",
+		stack: [
+			"verifiers v1 (Prime Intellect)",
+			"Qwen3-8B + LoRA SFT (TRL)",
+			"vLLM",
+			"gpt-oss-120b / DeepSeek / GLM baselines",
+			"pytest (1,425 tests)",
+			"SLURM",
+		],
+		repo: "https://github.com/Manas-Ganti/bias-test-llms",
+		// environments/belief_feed/NOTES.md gate report; gates/results/v2_summary.json,
+		// sensitivity.json, sycophancy_paired_v2.json (committed, 2026-10-20 to 2026-10-22).
+		result: {
+			headline:
+				"Off-the-shelf models don't reason in a motivated way here; they're credulous. With a user pushing back, Qwen2.5-7B caves 27% of the time (39/146), against 3% (5/144) with no pushback",
+			detail:
+				"Pre-registered gates for style leaks, the exact reasoners, headroom and symmetry all pass (style probes AUC 0.45–0.55; mirror balance exact over 1,000 worlds). The persona premise did not hold: four models over-update toward unchecked reports rather than discounting unwelcome ones, and gpt-oss-120b updates as if sources were 85–90% accurate when they are 60%. A deliberately biased SFT model organism failed the pre-registered symmetry check, so it was not taken to RL. Everything is fictional and templated, and none of this is a finding about real political groups.",
+		},
+		post: null,
+		featured: false,
+	},
+	{
 		slug: "bond-duration-allocation",
 		title: "Duration-Aware Bond Allocation, Verified against a DP Optimum",
 		tagline:
@@ -260,7 +290,8 @@ export const projects: Project[] = [
 			"An LLM answers clinical questions only through typed service tools, never generated SQL, with a 35-case eval harness that grades every tool call.",
 		status: "shipped",
 		area: "systems",
-		brief: "A 35-case eval harness that grades every LLM tool call mechanically.",
+		brief:
+			"gpt-oss-120b passes 99/105 graded tool-calling runs; every remaining failure is a refusal case.",
 		hook: "It can only call typed tools and never writes SQL, so the type system is the safety boundary, and the same tools run on Claude or on self-hosted open models.",
 		stack: [
 			"FastAPI",
@@ -271,11 +302,13 @@ export const projects: Project[] = [
 			"Docker",
 		],
 		repo: "https://github.com/Manas-Ganti/Clinical-Intelligence-Dashboard",
-		// README.md + evals/cases.py, evals/harness.py.
+		// results/eval_gpt-oss-120b_2026-10-26.md, results/eval_gpt-oss-120b_2026-10-26_grader-fix.md,
+		// results/tool_token_cap.md (committed 2026-10-26).
 		result: {
-			headline: "A 35-case graded eval harness for the LLM query layer",
+			headline:
+				"gpt-oss-120b passes 99 of 105 graded runs (35 cases × 3, 94.3%); both remaining failures are refusals",
 			detail:
-				"Scores tool selection, arguments, chaining, refusal, honest zero-result reporting and sampling. It grades the structured tool call mechanically, not with another model. Multi-source ingestion (CSV, FHIR, SQL, DICOM/NIfTI) is reconciled into one typed domain model with a logged transformation trail.",
+				"The harness grades the structured tool call mechanically, not with another model, across selection, arguments, vocabulary, chaining, refusal, zero-result honesty and sampling. The first run scored 87/105, until I found the grader was missing refusals written with curly apostrophes. The fix has regression tests, and both runs are committed. The two real failures look up the named patient before declining. Capping tool results at 50 rows cut the largest call from 98,551 to 5,037 tokens.",
 		},
 		post: null,
 		featured: true,
@@ -338,7 +371,7 @@ export const projects: Project[] = [
 		status: "shipped",
 		area: "llm-rl",
 		brief:
-			"38–42 of 42 hidden-test tasks resolved per model. The set is near its ceiling, so harder tasks are next.",
+			"Resolves 44 of 50 real SWE-rebench GitHub issues with DeepSeek-V4.1-Flash, graded by hidden tests.",
 		hook: "Its eval harness hides the grading tests until the agent finishes and flags any edit to test files.",
 		stack: [
 			"TypeScript",
@@ -348,12 +381,13 @@ export const projects: Project[] = [
 			"GLM / DeepSeek / gpt-oss",
 		],
 		repo: "https://github.com/Manas-Ganti/arcode",
-		// evals/results/m2-baseline/results.jsonl (committed): 3 models × 42 tasks, one sample each.
+		// docs/RESULTS.md; integrations/harbor/runs/rebench-2026_03-DeepSeek-V4.1-Flash-s0/summary.json
+		// (resolved 44, n 50) and evals/results/m2-baseline/results.jsonl (committed).
 		result: {
 			headline:
-				"A 42-task hidden-test eval, run across three models: 38–42 of 42 resolved per model",
+				"arcode + DeepSeek-V4.1-Flash resolves 44 of 50 real GitHub issues from SWE-rebench (88%, 95% CI 76–94%)",
 			detail:
-				"34 Aider polyglot exercises (public, possibly memorised) and 8 new hand-written multi-file tasks, one sample per model. The set is near its ceiling, so it does not separate models yet. That finding is why harder tasks, more samples and paired statistics are next.",
+				"A seeded sample of 50 of the March 2026 split's 110 issues, one attempt each, run through Harbor and graded by the issues' hidden tests. A do-nothing agent scores 0, which checks the grader. This measures arcode and the model together: no reference harness has run on the same tasks yet, and a model trained after March 2026 may have seen the fixes. The in-house 42-task eval (38–42 of 42 across three models) is saturated, which is why I moved to SWE-rebench.",
 		},
 		post: null,
 		featured: false,
